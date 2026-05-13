@@ -1,0 +1,17 @@
+{% extends 'blog/base.html' %}
+{% block title %}Delete Post · The Blog{% endblock %}
+
+{% block content %}
+<div class="container container-narrow">
+  <div class="confirm-card">
+    <div class="confirm-icon">🗑️</div>
+    <h1 class="confirm-title">Delete Post?</h1>
+    <p class="confirm-text">Are you sure you want to delete <strong>"{{ post.title }}"</strong>? This action cannot be undone.</p>
+    <form method="post" class="confirm-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      <a href="{{ post.get_absolute_url }}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

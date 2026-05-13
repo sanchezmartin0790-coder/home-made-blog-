@@ -1,0 +1,37 @@
+{% extends 'blog/base.html' %}
+{% block title %}{% if mode == 'login' %}Login{% else %}Sign Up{% endif %} · The Blog{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">{% if mode == 'login' %}Welcome back{% else %}Create account{% endif %}</h1>
+      <p class="auth-sub">{% if mode == 'login' %}Sign in to manage your posts{% else %}Join and start writing today{% endif %}</p>
+    </div>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <p class="form-error">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-full">
+        {% if mode == 'login' %}Sign In{% else %}Create Account{% endif %}
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      {% if mode == 'login' %}
+        Don't have an account? <a href="{% url 'register' %}">Sign up</a>
+      {% else %}
+        Already have an account? <a href="{% url 'login' %}">Sign in</a>
+      {% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}

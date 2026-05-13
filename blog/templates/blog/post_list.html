@@ -1,0 +1,123 @@
+{% extends 'blog/base.html' %}
+{% block title %}Home · The Blog{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Hero / Featured -->
+  {% if featured and not query and not active_cat %}
+  <section class="hero">
+    {% if featured.cover %}
+      <img class="hero-img" src="{{ featured.cover.url }}" alt="{{ featured.title }}" />
+    {% else %}
+      <div class="hero-img hero-placeholder"></div>
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      {% if featured.category %}
+        <a class="hero-cat" href="{% url 'category_detail' featured.category.slug %}">{{ featured.category.name }}</a>
+      {% endif %}
+      <h1 class="hero-title">{{ featured.title }}</h1>
+      <p class="hero-excerpt">{{ featured.excerpt }}</p>
+      <div class="hero-meta">
+        <span>By {{ featured.author.get_full_name|default:featured.author.username }}</span>
+        <span>·</span>
+        <span>{{ featured.reading_time }} min read</span>
+      </div>
+      <a href="{{ featured.get_absolute_url }}" class="btn btn-primary">Read Article →</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Search + Filter Bar -->
+  <div class="toolbar">
+    <form class="search-form" method="get">
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search posts..."
+        class="search-input"
+        aria-label="Search"
+      />
+      {% if active_cat %}<input type="hidden" name="category" value="{{ active_cat }}" />{% endif %}
+      <button type="submit" class="btn btn-search">Search</button>
+    </form>
+
+    <div class="cat-filters">
+      <a href="{% url 'post_list' %}" class="cat-pill {% if not active_cat %}active{% endif %}">All</a>
+      {% for cat in categories %}
+        <a href="?category={{ cat.slug }}" class="cat-pill {% if active_cat == cat.slug %}active{% endif %}">
+          {{ cat.name }} <span class="cat-count">{{ cat.post_count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Results heading -->
+  {% if query %}
+    <p class="results-info">Results for "<strong>{{ query }}</strong>" — {{ posts.paginator.count }} post{{ posts.paginator.count|pluralize }}</p>
+  {% endif %}
+
+  <!-- Post Grid -->
+  {% if posts %}
+    <div class="post-grid">
+      {% for post in posts %}
+        <article class="post-card">
+          <a href="{{ post.get_absolute_url }}" class="card-img-link">
+            {% if post.cover %}
+              <img class="card-img" src="{{ post.cover.url }}" alt="{{ post.title }}" loading="lazy" />
+            {% else %}
+              <div class="card-img card-placeholder"></div>
+            {% endif %}
+          </a>
+          <div class="card-body">
+            {% if post.category %}
+              <a class="card-cat" href="{% url 'category_detail' post.category.slug %}">{{ post.category.name }}</a>
+            {% endif %}
+            <h2 class="card-title">
+              <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            </h2>
+            <p class="card-excerpt">{{ post.excerpt|default:post.body|truncatewords:20 }}</p>
+            <div class="card-footer">
+              <div class="card-meta">
+                <span class="card-author">{{ post.author.get_full_name|default:post.author.username }}</span>
+                <span class="card-dot">·</span>
+                <span class="card-time">{{ post.reading_time }} min read</span>
+              </div>
+              <span class="card-date">{{ post.created_at|date:"M d, Y" }}</span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if posts.has_other_pages %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if posts.has_previous %}
+          <a href="?page={{ posts.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_cat %}&category={{ active_cat }}{% endif %}" class="page-btn">← Prev</a>
+        {% endif %}
+        {% for num in posts.paginator.page_range %}
+          <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if active_cat %}&category={{ active_cat }}{% endif %}"
+             class="page-btn {% if posts.number == num %}active{% endif %}">{{ num }}</a>
+        {% endfor %}
+        {% if posts.has_next %}
+          <a href="?page={{ posts.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_cat %}&category={{ active_cat }}{% endif %}" class="page-btn">Next →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>No posts yet</h3>
+      <p>{% if query %}No results for "{{ query }}".{% else %}Be the first to write something!{% endif %}</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'post_create' %}" class="btn btn-primary">Write a Post</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

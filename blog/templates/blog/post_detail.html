@@ -1,0 +1,105 @@
+{% extends 'blog/base.html' %}
+{% block title %}{{ post.title }} · The Blog{% endblock %}
+
+{% block content %}
+<div class="container container-narrow">
+
+  <!-- Post Header -->
+  <header class="post-header">
+    {% if post.category %}
+      <a class="post-cat" href="{% url 'category_detail' post.category.slug %}">{{ post.category.name }}</a>
+    {% endif %}
+    <h1 class="post-title">{{ post.title }}</h1>
+    <div class="post-meta">
+      <span>By <strong>{{ post.author.get_full_name|default:post.author.username }}</strong></span>
+      <span class="meta-dot">·</span>
+      <span>{{ post.published_at|date:"F d, Y" }}</span>
+      <span class="meta-dot">·</span>
+      <span>{{ post.reading_time }} min read</span>
+      <span class="meta-dot">·</span>
+      <span>{{ post.comments.count }} comment{{ post.comments.count|pluralize }}</span>
+    </div>
+
+    {% if user == post.author %}
+      <div class="post-actions">
+        <a href="{% url 'post_edit' post.slug %}" class="btn btn-sm btn-outline">Edit</a>
+        <a href="{% url 'post_delete' post.slug %}" class="btn btn-sm btn-danger">Delete</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <!-- Cover Image -->
+  {% if post.cover %}
+    <img class="post-cover" src="{{ post.cover.url }}" alt="{{ post.title }}" />
+  {% endif %}
+
+  <!-- Post Body -->
+  <div class="post-body">
+    {{ post.body|linebreaks }}
+  </div>
+
+  <hr class="divider" />
+
+  <!-- Comments -->
+  <section class="comments-section">
+    <h2 class="comments-title">{{ comments.count }} Comment{{ comments.count|pluralize }}</h2>
+
+    {% for comment in comments %}
+      <div class="comment">
+        <div class="comment-avatar">{{ comment.author.username|first|upper }}</div>
+        <div class="comment-content">
+          <div class="comment-header">
+            <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+            <span class="comment-date">{{ comment.created_at|date:"M d, Y" }}</span>
+          </div>
+          <p class="comment-body">{{ comment.body }}</p>
+        </div>
+      </div>
+    {% empty %}
+      <p class="no-comments">No comments yet. Be the first!</p>
+    {% endfor %}
+
+    <!-- Comment Form -->
+    <div class="comment-form-wrap">
+      <h3>Leave a Comment</h3>
+      {% if user.is_authenticated %}
+        <form method="post" class="comment-form">
+          {% csrf_token %}
+          {{ form.body }}
+          {% if form.body.errors %}
+            <p class="form-error">{{ form.body.errors.0 }}</p>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">Post Comment</button>
+        </form>
+      {% else %}
+        <p class="login-prompt">
+          <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to leave a comment.
+        </p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Related Posts -->
+  {% if related %}
+    <section class="related-section">
+      <h2 class="related-title">More in {{ post.category.name }}</h2>
+      <div class="related-grid">
+        {% for rpost in related %}
+          <a href="{{ rpost.get_absolute_url }}" class="related-card">
+            {% if rpost.cover %}
+              <img src="{{ rpost.cover.url }}" alt="{{ rpost.title }}" loading="lazy" />
+            {% else %}
+              <div class="related-placeholder"></div>
+            {% endif %}
+            <div class="related-body">
+              <p class="related-post-title">{{ rpost.title }}</p>
+              <span class="related-time">{{ rpost.reading_time }} min read</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}
